@@ -1,5 +1,21 @@
+"""
+ISM2411 Capstone: Arena Ticket Sales Analysis
+Author: Bethany Landsaw
+Date: [Submission date]
+
+Business Questions:
+1. How does the average number of days before the event that tickets 
+    are purchased differ across event types
+2. How does the average ticket price differ across sales channels?
+3. How does the average ticket price differ across seat sections?
+
+AI Disclosure: I used ChatGPT to check my code, help me understand
+pandas syntax, and organize my script.
+"""
+
 import pandas as pd
 
+# 1. LOAD
 df = pd.read_csv("data/capstone_ticket_sales.csv")
 
 print(df.shape)
@@ -22,6 +38,7 @@ print(df.describe())
 print("Duplicate rows:", df.duplicated().sum())
 # The dataset contains 40 duplicate rows.
 
+# 2. CLEAN
 # Remove duplicate rows so the same order is not counted twice.
 df = df.drop_duplicates()
 print("Duplicate rows after cleaning:", df.duplicated().sum())
@@ -44,6 +61,18 @@ print(df["Ticket Price"].str.startswith("-").sum())
 
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 print(df.columns.tolist())
+
+# Check missing dates and non-missing dates that cannot be parsed.
+parsed_dates = pd.to_datetime(
+    df["purchase_date"], errors="coerce", format="mixed"
+)
+
+print("Originally missing dates:", df["purchase_date"].isna().sum())
+print(
+    "Non-missing dates that could not be parsed:",
+    (df["purchase_date"].notna() & parsed_dates.isna()).sum()
+)
+
 df["purchase_date"] = pd.to_datetime(
     df["purchase_date"], errors="coerce", format="mixed"
 )
@@ -99,5 +128,23 @@ print("Missing or invalid purchase dates:", df["purchase_date"].isna().sum())
 print("Cleaned dataset shape:", df.shape)
 print(df.isnull().sum())
 print(df["days_before_event"].describe())
+
+# 3. DERIVED COLUMNS
+
+
+# 4. DESCRIPTIVE SUMMARY
+
+
+# 5. BUSINESS QUESTION 1
+
+
+# 6. BUSINESS QUESTION 2
+
+
+# 7. BUSINESS QUESTION 3
+
+
+# 8. SAVE CLEAN DATA
+
 df.to_csv("data/clean_data.csv", index=False)
 print("Cleaned data saved.")
