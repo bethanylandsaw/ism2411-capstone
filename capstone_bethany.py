@@ -1,11 +1,11 @@
 """
 ISM2411 Capstone: Arena Ticket Sales Analysis
 Author: Bethany Landsaw
-Date: [Submission date]
+Date: December 3rd, 2026
 
 Business Questions:
-1. How does the average number of days before the event that tickets 
-    are purchased differ across event types
+1. How does the average number of days before the event that tickets
+   are purchased differ across event types?
 2. How does the average ticket price differ across sales channels?
 3. How does the average ticket price differ across seat sections?
 
@@ -14,6 +14,7 @@ pandas syntax, and organize my script.
 """
 
 import pandas as pd
+import matplotlib.pyplot as plt
 
 # 1. LOAD
 df = pd.read_csv("data/capstone_ticket_sales.csv")
@@ -48,8 +49,8 @@ print(df["Event Type"].value_counts(dropna=False))
 # Some values are misspelled, and some have extra spaces.
 
 print(pd.to_datetime(df["Purchase Date"], errors="coerce", format="mixed").isna().sum())
-# There are 20 non-missing Purchase Date entries that could
-# not be converted to dates.
+# After removing duplicates, 35 dates were missing and
+# 20 non-missing entries could not be converted.
 
 print(df["Ticket Price"].dtype)
 print(df["Ticket Price"].head(10))
@@ -127,22 +128,62 @@ print("Missing or invalid purchase dates:", df["purchase_date"].isna().sum())
 
 print("Cleaned dataset shape:", df.shape)
 print(df.isnull().sum())
-print(df["days_before_event"].describe())
 
 # 3. DERIVED COLUMNS
-
+# No derived columns are needed for the current business questions.
 
 # 4. DESCRIPTIVE SUMMARY
-
+print(df["days_before_event"].describe())
 
 # 5. BUSINESS QUESTION 1
+# How does the average number of days before the event that
+# tickets are purchased differ across event types?
 
+average_days = df.groupby("event_type")["days_before_event"].mean()
+print(average_days)
+
+average_days.plot(kind="bar")
+plt.title("Average Days Before Event by Event Type")
+plt.xlabel("Event Type")
+plt.ylabel("Average Days Before Event")
+plt.tight_layout()
+plt.savefig("charts/average_days_by_event.png", dpi=150, bbox_inches="tight")
+plt.show()
+# On average, comedy tickets were purchased 15.97 days before the event,
+# compared with 14.41 days for hockey tickets.
 
 # 6. BUSINESS QUESTION 2
+# How does the average ticket price differ across sales channels?
+# Exclude negative ticket prices because they represent refunds.
+# This lets me compare prices for ticket sales.
+sales = df[df["ticket_price"] >= 0]
+average_price_channel = sales.groupby("sales_channel")["ticket_price"].mean()
+print(average_price_channel)
 
+average_price_channel.plot(kind="bar")
+plt.title("Average Ticket Price by Sales Channel")
+plt.xlabel("Sales Channel")
+plt.ylabel("Average Ticket Price ($)")
+plt.tight_layout()
+plt.savefig("charts/average_price_by_channel.png", dpi=150, bbox_inches="tight")
+plt.show()
+# The average ticket price for Reseller was $115.96, compared with
+# $86.03 for Box Office, excluding refunds.
 
 # 7. BUSINESS QUESTION 3
+# How does the average ticket price differ across seat sections?
+average_price_section = sales.groupby("seat_section")["ticket_price"].mean()
+print(average_price_section)
 
+average_price_section.plot(kind="bar")
+plt.title("Average Ticket Price by Seat Section")
+plt.xlabel("Seat Section")
+plt.ylabel("Average Ticket Price ($)")
+plt.tight_layout()
+plt.savefig("charts/average_price_by_section.png", dpi=150, bbox_inches="tight")
+plt.show()
+# The average ticket price for a Suite was $437.82, compared with
+# $52.39 for the Upper Bowl, excluding refunds.
 
 # 8. SAVE CLEAN DATA
 
